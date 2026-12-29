@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano capture</title>
+<meta name="description" content="Records what you play on a connected piano.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12302d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+  <h1 class="hide">Piano capture</h1>
+  <section id="stage" aria-label="Live view">
+    <div id="top">
+      <p id="status" role="status"><i></i><span>Looking for the piano</span></p>
+      <button id="retry" class="line" hidden>Try again</button>
+    </div>
+    <div id="now"><p id="chord"></p><p id="notes"></p></div>
+    <div id="keys" aria-hidden="true"></div>
+    <div id="controls">
+      <button id="rec"><i></i><span>Record</span></button>
+      <p id="clock" hidden>0:00</p>
+      <button id="keep" class="line" disabled>Keep the last 2 minutes</button>
+    </div>
+  </section>
+  <div id="banners" role="alert"></div>
+  <form id="ask" hidden>
+    <h2></h2>
+    <label for="song">Song</label>
+    <input id="song" autocomplete="off" maxlength="60" placeholder="Pick one or type a new name">
+    <div id="songs"></div>
+    <label for="note">Note</label>
+    <textarea id="note" rows="2" maxlength="500" placeholder="Anything that will help you remember it"></textarea>
+    <div class="row"><button class="solid">Done</button><button type="button" id="skip" class="line">Skip</button></div>
+  </form>
+  <section id="cards" aria-label="Your songs"></section>
+</main>
+<p id="toast" role="status"></p>
+<script src="chords.js"></script><script src="midifile.js"></script><script src="tape.js"></script><script src="store.js"></script><script src="piano.js"></script><script src="app.js"></script>
+</body>
+</html>

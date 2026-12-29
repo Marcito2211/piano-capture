@@ -1,0 +1,60 @@
+:root { --wall: #dbe4e1; --panel: #f6f9f8; --ink: #102522; --soft: #48605b; --edge: #a9bbb6; --stage: #12302d; --on: #eef6f3; --onsoft: #a9c6bf; --lit: #ffb84d; --red: #d92f26; --warn: #ffe2a8; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--wall); color: var(--ink); font: 20px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; border-radius: 10px; padding: 12px 22px; min-height: 52px; font-weight: 600; background: none; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 4px solid var(--lit); outline-offset: 3px; }
+.hide { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.line { border: 2px solid currentColor; }
+.solid { background: var(--ink); color: #fff; border: 2px solid var(--ink); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* The live view. The whole panel turns red while recording, so it can be seen from across the room. */
+#stage { background: var(--stage); color: var(--on); min-height: min(78vh, 860px); display: flex; flex-direction: column; transition: background .25s; }
+.recording #stage { background: #7a1712; --onsoft: #ffd3cd; }
+#top { display: flex; align-items: center; gap: 20px; padding: 18px clamp(16px, 3vw, 44px) 0; min-height: 74px; }
+#status { display: flex; align-items: center; gap: 12px; font-size: 22px; }
+#status i { width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--onsoft); flex: none; }
+#status.ok i { background: #6fe0a8; border-color: #6fe0a8; }
+#status.bad i { background: var(--lit); border-color: var(--lit); }
+#now { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 8px 16px; min-height: 230px; }
+#chord { font: 700 clamp(72px, 15vw, 210px)/1.05 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -.02em; min-height: 1.05em; white-space: nowrap; }
+#chord.long { font-size: clamp(48px, 9.5vw, 140px); }
+#chord.past { opacity: .4; }
+#notes { font-size: clamp(26px, 3.6vw, 52px); color: var(--onsoft); min-height: 1.45em; word-spacing: .3em; }
+#keys { position: relative; height: clamp(96px, 15vw, 220px); display: flex; background: #071816; padding-top: 4px; }
+#keys b { flex: 1; background: #f3f1ea; border-right: 1px solid #8c948f; display: flex; align-items: flex-end; justify-content: center; font: 700 clamp(9px, 1.25vw, 22px)/1 "Segoe UI", system-ui, sans-serif; color: #102522; padding-bottom: 8px; }
+#keys u { position: absolute; top: 4px; width: 1.2%; height: 62%; background: #15211f; transform: translateX(-50%); display: flex; align-items: flex-end; justify-content: center; text-decoration: none; font: 700 clamp(8px, 1vw, 17px)/1 "Segoe UI", system-ui, sans-serif; color: #102522; padding-bottom: 6px; border-radius: 0 0 3px 3px; }
+#keys .down { background: var(--lit); }
+#keys b.ring { background: #ffe3b5; } #keys u.ring { background: #a77a37; }
+#controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px 32px; padding: 22px 16px 26px; }
+#rec { background: var(--red); color: #fff; font-size: 32px; padding: 16px 44px; min-height: 84px; border-radius: 42px; display: flex; align-items: center; gap: 18px; }
+#rec i { width: 26px; height: 26px; border-radius: 50%; background: #fff; }
+.recording #rec { background: #fff; color: #7a1712; } .recording #rec i { background: #7a1712; border-radius: 4px; }
+#clock { font: 700 clamp(56px, 8vw, 104px)/1 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+
+#banners > div { background: var(--warn); color: #3a2700; padding: 16px clamp(16px, 3vw, 44px); display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; border-bottom: 1px solid #d9b260; }
+#banners p { flex: 1 1 340px; }
+#ask, #cards { max-width: 1180px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 44px); }
+#ask { background: var(--panel); border-radius: 0 0 18px 18px; display: grid; gap: 10px; }
+#ask h2 { font-size: 26px; } #ask label { font-weight: 600; } #ask .row { margin-top: 8px; }
+#ask input, #ask textarea { width: 100%; padding: 12px 14px; border: 2px solid var(--edge); border-radius: 10px; background: #fff; resize: vertical; }
+#ask ::placeholder { color: #5d726d; }
+#songs { display: flex; flex-wrap: wrap; gap: 8px; }
+#songs button { background: var(--wall); padding: 8px 16px; min-height: 46px; }
+#cards { display: grid; gap: 14px; }
+#cards > p { color: var(--soft); text-align: center; padding: 20px; font-size: 22px; }
+.card { background: var(--panel); border-radius: 16px; }
+.card > button { display: grid; grid-template-columns: 1fr auto; gap: 2px 24px; width: 100%; text-align: left; padding: 20px 24px; font-weight: 400; border-radius: 16px; }
+.card h2 { font-size: 30px; line-height: 1.2; overflow-wrap: anywhere; }
+.card .len { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.card .about { color: var(--soft); } .card .about + .about { grid-column: 1 / -1; color: var(--ink); overflow-wrap: anywhere; }
+.takes { list-style: none; padding: 0 24px 12px; }
+.takes li { border-top: 1px solid var(--edge); padding: 14px 0; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.takes .what { flex: 1 1 260px; overflow-wrap: anywhere; } .takes small { display: block; font-size: 18px; color: var(--soft); }
+.takes .play { min-width: 118px; } .takes .play.on { background: var(--lit); border-color: var(--lit); color: var(--ink); }
+.takes progress { flex: 1 0 100%; width: 100%; height: 8px; accent-color: #12605a; }
+#toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 14px 24px; border-radius: 12px; max-width: min(92vw, 720px); font-size: 22px; } #toast:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
