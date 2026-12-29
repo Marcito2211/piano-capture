@@ -34,6 +34,12 @@ function Tape() {
     },
   };
 }
-const api = { Tape, isOn, isOff, isPedal };
+/* Part of a recording, as a new performance. The recording itself isn't touched. */
+function crop(ev, a, b) {
+  const near = ev.find(e => isOn(e) && e[0] <= a && a - e[0] <= 50); if (near) a = near[0]; // a marker a hair late still catches the note
+  const t = Tape(), set = new Map(); for (const e of ev) { t.add(e); const h = e[1] & 0xF0; if (e[0] < a && (h === 0xC0 || h === 0xB0 && (e[2] === 0 || e[2] === 32))) { const k = e[1] + '-' + (h === 0xB0 ? e[2] : ''); set.delete(k); set.set(k, e); } }
+  const c = t.cut(a, b); if (c) c.ev.unshift(...[...set.values()].map(e => [0, e[1], e[2], e[3]])); return c;
+}
+const api = { Tape, crop, isOn, isOff, isPedal };
 if (typeof module !== 'undefined') module.exports = api; else root.TapeKit = api;
 })(typeof window !== 'undefined' ? window : globalThis);

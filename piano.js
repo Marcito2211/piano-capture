@@ -35,20 +35,32 @@ function quiet(out, chans, notes, when) {
   const go = t => { for (const k of notes) out.send([0x80 | k >> 7, k & 127, 0], t); for (const c of chans) for (const x of [64, 66, 67, 123]) out.send([0xB0 | c, x, 0], t); };
   try { go(); if (when > performance.now()) go(when + 5); } catch (e) { /* unplugged */ }
 }
+function send(p, [, s, a, b], at) { const k = (s & 15) * 128 + a, h = s & 0xF0; p.chans.add(s & 15); if (h === 0x90 && b) p.used.add(k); p.last = Math.max(p.last, at); p.out.send(h === 0xC0 || h === 0xD0 ? [s, a] : [s, a, b], at); }
 function tick() {
-  const p = play; if (!p) return; const now = performance.now();
-  try { while (p.i < p.ev.length && p.t0 + p.ev[p.i][0] < now + AHEAD) { const [t, s, a, b] = p.ev[p.i++], k = (s & 15) * 128 + a, h = s & 0xF0; p.chans.add(s & 15); if (h === 0x90 && b) p.used.add(k); p.last = p.t0 + t; p.out.send(h === 0xC0 || h === 0xD0 ? [s, a] : [s, a, b], p.last); } }
-  catch (e) { return stop('lost'); }
-  if (now > p.t0 + p.len) stop('end'); else p.on(now - p.t0);
+  const p = play; if (!p) return; const now = performance.now(), at = now - p.base;
+  try { while (p.i < p.ev.length && p.ev[p.i][0] < p.to && p.ev[p.i][0] < at + AHEAD) { const e = p.ev[p.i++]; send(p, e, p.base + e[0]); } } catch (e) { return stop('lost'); }
+  while (p.j < p.i && p.ev[p.j][0] <= at) p.show(p.ev[p.j++]); // the screen follows the sound, not the early sending
+  if (at > p.to) stop('end'); else p.on(Math.max(p.from, at));
 }
-async function start(ev, len, on, done) {
-  stop('stop'); const out = output(); if (!out) return false;
+/* What was going on just before a moment: pedals and settings, and which keys were down. Keys pressed before "since" don't count. */
+function before(ev, t, since) {
+  const set = new Map(), down = new Map();
+  for (const e of ev) { if (e[0] >= t) break; const h = e[1] & 0xF0, k = (e[1] & 15) * 128 + e[2]; if (h === 0x90 && e[3]) { if (e[0] >= since) down.set(k, e); } else if (h === 0x80 || h === 0x90) down.delete(k); else if (h === 0xB0 ? e[2] < 120 : h === 0xC0 || h === 0xE0) set.set(h === 0xB0 ? 'c' + k : h + '-' + (e[1] & 15), e); }
+  return { set: [...set.values()], down: [...down.values()] };
+}
+/* o: from, to, since (in ms), show(event) as each thing sounds, on(time), done(why). Gives false if there's no piano. */
+let tries = 0;
+async function start(ev, o) {
+  stop('stop'); const my = ++tries, out = output(); if (!out) return false;
   try { await out.open(); } catch (e) { return false; }
-  stop('stop'); play = { ev, len, on, done, out, i: 0, t0: performance.now() + 150, last: 0, used: new Set(), chans: new Set([0]) };
+  if (my !== tries) return null; // something newer happened while we waited
+  const i = ev.findIndex(e => e[0] >= o.from), n = i < 0 ? ev.length : i, was = before(ev, o.from, o.since || 0), t = performance.now() + 150;
+  const p = play = { ev, ...o, out, i: n, j: n, base: t - o.from, last: 0, used: new Set(), chans: new Set([0]) };
+  try { for (const e of was.set) send(p, e, t - 10); for (const e of was.down) if (o.from - e[0] < 10000) send(p, e, t); } catch (e) { stop('lost'); return false; }
   /* A worker keeps time, because browsers slow a page's own timers down when it's in the background */
   if (!ticker) { ticker = new Worker('ticker.js'); ticker.onmessage = tick; } ticker.postMessage(25); return true;
 }
-function stop(why) { const p = play; if (!p) return; play = null; if (ticker) ticker.postMessage(0); quiet(p.out, p.chans, p.used, p.last); p.done(why || 'stop'); }
+function stop(why) { tries++; const p = play; if (!p) return; play = null; if (ticker) ticker.postMessage(0); quiet(p.out, p.chans, p.used, p.last); p.done(why || 'stop'); }
 addEventListener('pagehide', () => stop('stop'));
-root.Piano = { st, connect, start, stop, get playing() { return !!play; }, on(msg, state) { onMsg = msg; onState = state; } };
+root.Piano = { st, connect, start, before, stop, get playing() { return !!play; }, on(msg, state) { onMsg = msg; onState = state; } };
 })(window);
